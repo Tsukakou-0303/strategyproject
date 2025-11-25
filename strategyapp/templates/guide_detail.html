@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ guide.title }}{% endblock %}
+
+{% block content %}
+<div class="guide-detail">
+  <h1>{{ guide.title }}</h1>
+
+  <!-- ✅ 投稿者情報 -->
+  <p class="text-muted">
+    投稿日：{{ guide.created_at|date:"Y年m月d日 H:i" }}  
+    投稿者：{{ guide.author.username }}
+  </p>
+
+  <!-- ✅ 編集・削除ボタン（投稿者本人または管理者） -->
+  {% if user.is_authenticated %}
+    <div class="mb-3 d-flex gap-2">
+      {% if user == guide.author %}
+        <a href="{% url 'strategy:guide_edit' guide.pk %}" class="btn btn-sm btn-outline-warning">この記事を編集</a>
+        <form method="post" action="{% url 'strategy:delete_guide' guide.pk %}" 
+              onsubmit="return confirm('この記事を削除しますか？');" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">この記事を削除</button>
+        </form>
+      {% elif user.is_staff %}
+        <form method="post" action="{% url 'strategy:delete_guide' guide.pk %}" 
+              onsubmit="return confirm('この記事を削除しますか？');" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">この記事を削除</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- ✅ 本文表示 -->
+  <div class="guide-body mb-4">
+    {{ guide.content|safe }}
+  </div>
+
+  <!-- ✅ いいねボタン -->
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'strategy:toggle_like' guide.pk %}" class="mb-4">
+      {% csrf_token %}
+      {% if user in guide.likes.all %}
+        <button type="submit" class="btn btn-outline-danger">
+          ♥ いいね解除（{{ guide.total_likes }}）
+        </button>
+      {% else %}
+        <button type="submit" class="btn btn-outline-primary">
+          ♡ いいね（{{ guide.total_likes }}）
+        </button>
+      {% endif %}
+    </form>
+  {% else %}
+    <p class="text-muted">
+      ※ ログインすると「いいね」できます（現在 {{ guide.total_likes }} 件）
+    </p>
+  {% endif %}
+
+  <hr>
+
+  <!-- ✅ コメント一覧 -->
+  <h3>コメント一覧</h3>
+  <ul class="comment-list list-unstyled">
+    {% for comment in comments %}
+      <li class="comment-item mb-3 border-bottom pb-2 d-flex justify-content-between align-items-start">
+        <div>
+          <strong>{{ comment.display_name }}</strong>
+          （{{ comment.posted_at|date:"Y/m/d H:i" }}）<br>
+          <p class="mb-0">{{ comment.text|linebreaksbr }}</p>
+        </div>
+        {% if user.is_authenticated %}
+          {% if user == comment.author or user.is_staff %}
+            <form method="post" action="{% url 'strategy:delete_comment' comment.pk %}" 
+                  onsubmit="return confirm('このコメントを削除しますか？');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger ms-2">削除</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </li>
+    {% empty %}
+      <li>まだコメントはありません。</li>
+    {% endfor %}
+  </ul>
+
+  <hr>
+
+  <!-- ✅ コメント投稿フォーム -->
+  <h3>コメントを投稿する</h3>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group mb-3">
+      {{ form.text.label_tag }}
+      {{ form.text }}
+    </div>
+    <button type="submit" class="btn btn-primary">投稿</button>
+  </form>
+</div>
+{% endblock %}

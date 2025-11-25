@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}攻略記事一覧 | 攻略情報サイト{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">攻略記事一覧</h2>
+
+<div class="row">
+  {% for guide in guides %}
+    <div class="col-md-6 mb-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ guide.title }}</h5>
+          <p class="card-text">{{ guide.content|truncatewords:30 }}</p>
+          <a href="#" class="btn btn-primary">続きを読む</a>
+        </div>
+        <div class="card-footer text-muted">
+          {{ guide.created_at|date:"Y年m月d日" }} by {{ guide.author.username }}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>攻略記事がまだありません。</p>
+  {% endfor %}
+</div>
+{% endblock %}

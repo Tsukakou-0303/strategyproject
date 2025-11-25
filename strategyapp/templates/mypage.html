@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}マイページ{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{{ request.user.username }}さんのマイページ</h2>
+
+<!-- ✅ 自分が投稿した記事一覧 -->
+<h3 class="mb-3">自分が投稿した記事</h3>
+<div class="row row-cols-1 row-cols-md-2 g-4 mb-5">
+  {% for guide in my_guides %}
+    <div class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">
+            <a href="{% url 'strategy:guide_detail' guide.pk %}">{{ guide.title }}</a>
+          </h5>
+          <p class="card-text">{{ guide.content|truncatechars:30|safe }}</p>
+          {% if guide.character %}
+            <p class="card-text">キャラ：{{ guide.character.name }}</p>
+          {% endif %}
+        </div>
+        <div class="card-footer text-muted">
+          投稿日：{{ guide.created_at|date:"Y年m月d日" }} / ♥ {{ guide.total_likes }}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>まだ投稿はありません。</p>
+  {% endfor %}
+</div>
+
+<!-- ✅ 自分がいいねした記事一覧 -->
+<h3 class="mb-3">自分がいいねした記事</h3>
+<div class="row row-cols-1 row-cols-md-2 g-4">
+  {% for guide in liked_guides %}
+    <div class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">
+            <a href="{% url 'strategy:guide_detail' guide.pk %}">{{ guide.title }}</a>
+          </h5>
+          <p class="card-text">{{ guide.content|truncatechars:30|safe }}</p>
+          {% if guide.character %}
+            <p class="card-text">キャラ：{{ guide.character.name }}</p>
+          {% endif %}
+        </div>
+        <div class="card-footer text-muted">
+          投稿日：{{ guide.created_at|date:"Y年m月d日" }} / ♥ {{ guide.total_likes }}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>まだ「いいね」した記事はありません。</p>
+  {% endfor %}
+</div>
+{% endblock %}

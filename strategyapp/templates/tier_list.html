@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}キャラランク表 | ヒロアカUR攻略情報{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">キャラランク表</h2>
+
+{% for tier in tiers %}
+  <div class="tier-section mb-5">
+    <h3 class="fw-bold border-bottom pb-2">{{ tier.1 }}</h3>
+    <div class="d-flex flex-wrap justify-content-start gap-3 mt-3">
+      {% for character in characters %}
+        {% if character.tier == tier.0 %}
+          <div class="text-center" style="width: 120px;">
+            <a href="{% url 'strategy:character_guides' character.id %}">
+              {% if character.image %}
+                <img src="{{ character.image.url }}" class="img-fluid rounded border character-image" alt="{{ character.name }}">
+              {% endif %}
+              <div class="mt-2 small fw-semibold">{{ character.name }}</div>
+            </a>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

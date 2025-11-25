@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ character.name }} の記事一覧{% endblock %}
+
+{% block contents %}
+<h2>{{ character.name }} の攻略記事一覧</h2>
+
+<ul>
+  {% for guide in guides %}
+    <li>
+      <a href="{% url 'strategy:guide_detail' guide.pk %}">{{ guide.title }}</a>
+      <span>（{{ guide.created_at|date:"Y/m/d" }}）</span>
+    </li>
+  {% empty %}
+    <li>まだ記事がありません。</li>
+  {% endfor %}
+</ul>
+
+<p><a href="{% url 'strategy:guide_list' %}">← 全記事一覧へ</a></p>
+{% endblock %}

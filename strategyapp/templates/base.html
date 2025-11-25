@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ヒロアカUR情報{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- ✅ favicon -->
+    <link rel="icon" href="{% static 'assets/favicon.ico' %}" type="image/x-icon">
+
+    <!-- ✅ Bootstrap & CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+    <!-- ✅ CKEditor用メディア（フォームがあるページのみ） -->
+    {% if form %}
+        {{ form.media }}
+    {% endif %}
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- ✅ ヘッダー -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'strategy:home' %}">
+                <img src="{% static 'assets/logo.png' %}" alt="ロゴ" width="32" height="32" class="me-2">
+                <span>ヒロアカUR情報</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'strategy:guide_list' %}">記事一覧</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'strategy:tier_list' %}">キャラランク表</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'strategy:guide_create' %}">投稿</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'strategy:mypage' %}">マイページ</a></li>
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm ms-2">ログアウト</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">ログイン</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:signup' %}">新規登録</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ✅ メインコンテンツ -->
+    <div class="container mt-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- ✅ フッター -->
+    <footer class="bg-light text-center py-3 mt-5">
+        <p>&copy; 2025 ヒロアカUR攻略情報. All rights reserved.</p>
+
+        <!-- ✅ 公式サイト & 公式Twitter バナー横並び -->
+        <div class="d-flex justify-content-center gap-4 mt-3">
+            <!-- 公式サイト -->
+            <a href="https://mhaur.bn-ent.net/" target="_blank" rel="noopener noreferrer">
+                <img src="{% static 'assets/kousiki.jpg' %}" 
+                     alt="ウルトラランブル公式サイト" 
+                     class="img-fluid" 
+                     style="max-width: 300px;">
+            </a>
+
+            <!-- 公式Twitter -->
+            <a href="https://x.com/heroaca_ur?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor" 
+               target="_blank" rel="noopener noreferrer">
+                <img src="{% static 'assets/kousikix.jpg' %}" 
+                     alt="ウルトラランブル公式Twitter" 
+                     class="img-fluid" 
+                     style="max-width: 300px;">
+            </a>
+        </div>
+    </footer>
+    
+    <div class="navbar navbar-dark bg-dark text-center py-2 mt-0">
+      <span class="text-white">@ヒロアカUR情報</span>
+    </div>
+
+    <!-- ✅ Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ CKEditor Ajaxアップロード用CSRF対応 -->
+    <script>
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+      const csrftoken = getCookie('csrftoken');
+
+      if (typeof CKEDITOR !== 'undefined') {
+        CKEDITOR.on('instanceReady', function (ev) {
+          ev.editor.on('fileUploadRequest', function (evt) {
+            const xhr = evt.data.fileLoader.xhr;
+            xhr.setRequestHeader('X-CSRFToken', csrftoken);
+          });
+        });
+      }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ character.name }}の攻略記事{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{{ character.name }}の攻略記事</h2>
+
+<div class="row row-cols-1 row-cols-md-2 g-4">
+{% for guide in guides %}
+    <div class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">
+            <a href="{% url 'strategy:guide_detail' guide.id %}">{{ guide.title }}</a>
+          </h5>
+          <p class="card-text">{{ guide.content|truncatechars:30|safe }}</p>
+          {% if guide.character %}
+            <p class="card-text mb-1">キャラ：{{ guide.character.name }}</p>
+          {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+          <small class="text-muted">
+            {{ guide.created_at|date:"Y年m月d日" }} by {{ guide.author.username }}<br>
+            ♥ いいね数：{{ guide.total_likes }}
+          </small>
+          <a href="{% url 'strategy:guide_detail' guide.id %}" class="btn btn-sm btn-outline-primary">続きを読む</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>このキャラに関する攻略記事はまだありません。</p>
+  {% endfor %}
+</div>
+{% endblock %}

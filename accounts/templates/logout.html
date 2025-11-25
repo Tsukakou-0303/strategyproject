@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}ログアウトしました{% endblock %}
+
+{% block content %}
+<div class="auth-card text-center">
+  <h3 class="auth-title">ログアウトしました</h3>
+  <p>引き続き攻略情報をご覧いただけます。</p>
+  <a href="{% url 'strategy:home' %}" class="btn btn-primary mt-3">トップページへ戻る</a>
+</div>
+{% endblock %}

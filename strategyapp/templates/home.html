@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}ホーム | 攻略情報サイト{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">新着記事</h2>
+<div class="row row-cols-1 row-cols-md-2 g-4">
+  {% for guide in guides %}
+    <div class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">
+            <a href="{% url 'strategy:guide_detail' guide.id %}">{{ guide.title }}</a>
+          </h5>
+          <p class="card-text">{{ guide.content|truncatechars:30|safe }}</p>
+          {% if guide.character %}
+            <p class="card-text mb-1">キャラ：{{ guide.character.name }}</p>
+          {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+          <small class="text-muted">
+            {{ guide.created_at|date:"Y年m月d日" }} by {{ guide.author.username }}<br>
+            ♥ いいね数：{{ guide.total_likes }}
+          </small>
+          <a href="{% url 'strategy:guide_detail' guide.id %}" class="btn btn-sm btn-outline-primary">続きを読む</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>攻略情報がまだありません。</p>
+  {% endfor %}
+</div>
+
+<hr>
+
+<h2 class="mb-4">キャラランク表（画像をクリックするとキャラごとの記事に飛びます）</h2>
+{% for tier in tiers %}
+  <div class="tier-section mb-5">
+    <h3 class="fw-bold border-bottom pb-2">{{ tier.1 }}</h3>
+    <div class="d-flex flex-wrap justify-content-start gap-3 mt-3">
+      {% for character in characters %}
+        {% if character.tier == tier.0 %}
+          <div class="text-center" style="width: 120px;">
+            <a href="{% url 'strategy:character_guides' character.id %}">
+              {% if character.image %}
+                <img src="{{ character.image.url }}" class="img-fluid rounded border character-image" alt="{{ character.name }}">
+              {% endif %}
+              <div class="mt-2 small fw-semibold">{{ character.name }}</div>
+            </a>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+
+<hr>
+
+<h2 class="mb-4">フリーチャット欄</h2>
+<ul class="list-group mb-3">
+  {% for msg in chat_messages %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+      <div>
+        <strong>{{ msg.display_name }}</strong>: {{ msg.text }}
+        <div class="text-muted small">{{ msg.posted_at|date:"Y/m/d H:i" }}</div>
+      </div>
+      {% if user.is_authenticated %}
+        {% if user == msg.author or user.is_staff %}
+          <form method="post" action="{% url 'strategy:delete_chat_message' msg.pk %}" onsubmit="return confirm('このコメントを削除しますか？');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">削除</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="list-group-item">まだコメントがありません。</li>
+  {% endfor %}
+</ul>
+
+<form method="post" class="mb-5">
+  {% csrf_token %}
+  <div class="mb-2">
+    {{ form.text }}
+  </div>
+  <button type="submit" class="btn btn-primary">送信</button>
+</form>
+{% endblock %}
